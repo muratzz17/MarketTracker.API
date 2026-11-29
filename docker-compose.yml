@@ -1,0 +1,41 @@
+# docker-compose = birden fazla konteyneri birlikte çalıştırma tarifi.
+# Tek komutla API + PostgreSQL ayağa kalkar:
+#
+#   JWT_KEY="en-az-32-karakterlik-gizli-bir-anahtar-yaz-buraya" docker compose up -d --build
+#
+# Sonra: http://localhost:8080/api/health
+#
+# Gizli değerler (şifre, JWT anahtarı) koda YAZILMAZ; ortam değişkeniyle (environment) verilir.
+# .NET'te "Jwt__Key" ortam değişkeni = appsettings.json'daki "Jwt": { "Key": ... } (iki alt çizgi = bir seviye).
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: markettracker
+      POSTGRES_USER: markettracker
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-markettracker-dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # veriler konteyner silinse de kalsın
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U markettracker -d markettracker"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy        # veritabanı hazır olmadan API başlamasın
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=markettracker;Username=markettracker;Password=${DB_PASSWORD:-markettracker-dev}"
+      Jwt__Key: ${JWT_KEY:?JWT_KEY ortam degiskenini ver (en az 32 karakter)}
+      Database__MigrateOnStartup: "true"
+
+volumes:
+  pgdata:

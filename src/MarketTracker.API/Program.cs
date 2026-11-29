@@ -43,8 +43,9 @@ var app = builder.Build();
 
 // Geliştirme ortamında: API açılırken bekleyen migration'ları veritabanına OTOMATİK uygula.
 // (Böylece "dotnet ef migrations add ..." sonrası ayrıca "database update" yazmasan da tablolar oluşur.)
-// Canlı sunucuda bunu otomatik yapmıyoruz; orada migration'lar kontrollü uygulanır.
-if (app.Environment.IsDevelopment())
+// Canlı sunucuda varsayılan olarak KAPALI; Docker'da "Database__MigrateOnStartup=true" ile açılır
+// (docker-compose.yml bunu ayarlıyor → konteyner ilk açılışta tabloları kendisi oluşturur).
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();

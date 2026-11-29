@@ -1,0 +1,9 @@
+# Docker'a gönderilmeyecekler (build'i hızlandırır, gereksiz/gizli dosyaları dışarıda tutar)
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.vscode/
+tests/
+*.md

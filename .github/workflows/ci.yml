@@ -29,3 +29,44 @@ jobs:
 
       - name: Testleri çalıştır
         run: dotnet test MarketTracker.slnx --no-build -c Release --logger "console;verbosity=normal"
+
+  # İkinci iş: Docker imajı gerçekten derleniyor mu? (yayınlamıyoruz, sadece kontrol)
+  # Ardından compose ile API + PostgreSQL'i ayağa kaldırıp /api/health'i deniyoruz (uçtan uca test).
+  docker:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: API + PostgreSQL'i başlat
+        env:
+          JWT_KEY: ci-icin-gecici-anahtar-en-az-32-karakter-uzunlugunda
+        run: docker compose up -d --build
+
+      - name: Sağlık kontrolü + kayıt/giriş/izleme listesi
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8080/api/health; then break; fi
+            sleep 2
+          done
+          echo
+          # Veritabanı bağlı ve tüm migration'lar uygulanmış olmalı
+          curl -fs http://localhost:8080/api/health | jq -e '.data.database == "bağlı" and (.data.pendingMigrations | length == 0)'
+
+          # Kayıt ol → token al → token ile /api/auth/me
+          TOKEN=$(curl -fs -X POST http://localhost:8080/api/auth/register \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"ci@test.com","password":"123456","displayName":"CI"}' | jq -r '.data.token')
+          test -n "$TOKEN" && test "$TOKEN" != "null"
+          curl -fs http://localhost:8080/api/auth/me -H "Authorization: Bearer $TOKEN" | jq .
+          curl -fs "http://localhost:8080/api/watchlist?includePrices=false" -H "Authorization: Bearer $TOKEN" | jq .
+
+          # Token'sız istek 401 olmalı
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/watchlist)
+          test "$CODE" = "401"
+
+      - name: Hata olursa logları göster
+        if: failure()
+        run: docker compose logs api
