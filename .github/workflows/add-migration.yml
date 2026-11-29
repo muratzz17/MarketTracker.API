@@ -1,0 +1,46 @@
+# EF Core migration'ı GitHub'ın sunucusunda üretip repoya commit'ler.
+# Kullanım: GitHub → Actions → "Add EF Migration" → Run workflow → migration adını yaz.
+# (Bilgisayarında dotnet-ef ile yapmanın aynısı:
+#   dotnet ef migrations add <Ad> --project src/MarketTracker.Infrastructure --startup-project src/MarketTracker.API --output-dir Persistence/Migrations)
+name: Add EF Migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Migration adı (ör. InitialCreate)'
+        required: true
+
+permissions:
+  contents: write   # üretilen dosyaları repoya push edebilmek için
+
+jobs:
+  add-migration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: dotnet-ef aracını kur
+        run: dotnet tool install --global dotnet-ef
+
+      - name: Migration üret
+        # Migration üretmek için veritabanına bağlanmak GEREKMEZ; EF sadece entity'lere bakıp kod yazar.
+        env:
+          ConnectionStrings__Default: "Host=localhost;Database=markettracker;Username=ci"
+        run: |
+          dotnet ef migrations add "${{ inputs.name }}" \
+            --project src/MarketTracker.Infrastructure \
+            --startup-project src/MarketTracker.API \
+            --output-dir Persistence/Migrations
+
+      - name: Repoya gönder
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/MarketTracker.Infrastructure/Persistence/Migrations
+          git commit -m "EF migration: ${{ inputs.name }}"
+          git push
