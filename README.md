@@ -53,7 +53,7 @@ Sembol örnekleri: `BTC-USD` (kripto) · `USDTRY=X` (döviz) · `GC=F` (ons alt�
 | Adım | İçerik | Durum |
 |---|---|---|
 | 1 | Onion iskelet, Yahoo fiyat servisi, önbellek (Decorator), ApiResponse, Scalar | ✅ |
-| 2 | Global exception middleware, istek loglama, doğrulama, xUnit testleri | 🔄 |
+| 2 | Global exception middleware, istek loglama, doğrulama, xUnit testleri | ✅ |
 | 3 | PostgreSQL + EF Core + Migration | ⏳ |
 | 4 | JWT ile kayıt / giriş | ⏳ |
 | 5 | Kullanıcıya özel izleme listesi, portföy, alarm endpoint'leri | ⏳ |
