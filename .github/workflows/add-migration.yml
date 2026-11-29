@@ -25,7 +25,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: dotnet-ef aracını kur
-        run: dotnet tool install --global dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version "10.*"
+
+      - name: Paketleri yükle ve derle
+        run: dotnet build MarketTracker.slnx
 
       - name: Migration üret
         # Migration üretmek için veritabanına bağlanmak GEREKMEZ; EF sadece entity'lere bakıp kod yazar.
@@ -35,7 +38,8 @@ jobs:
           dotnet ef migrations add "${{ inputs.name }}" \
             --project src/MarketTracker.Infrastructure \
             --startup-project src/MarketTracker.API \
-            --output-dir Persistence/Migrations
+            --output-dir Persistence/Migrations \
+            --no-build
 
       - name: Repoya gönder
         run: |
