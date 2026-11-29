@@ -18,6 +18,12 @@
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
     <!-- Scalar: o dokümanı tarayıcıda güzel bir test ekranı olarak gösterir (Swagger UI'ın modern alternatifi). -->
     <PackageReference Include="Scalar.AspNetCore" Version="2.*" />
+    <!-- EF Core Design: "dotnet ef migrations add ..." komutlarının çalışması için başlangıç projesinde gerekli.
+         PrivateAssets=all → sadece geliştirme aracı, yayınlanan uygulamaya dahil edilmez. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
 </Project>

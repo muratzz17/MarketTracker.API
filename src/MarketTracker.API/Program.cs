@@ -1,7 +1,9 @@
 using MarketTracker.API.Middleware;
 using MarketTracker.Application.Common;
 using MarketTracker.Infrastructure;
+using MarketTracker.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 // Program.cs = API'nin giriş kapısı. İki bölümden oluşur:
@@ -30,9 +32,26 @@ builder.Services
     });
 
 builder.Services.AddOpenApi();         // API dokümanı (/openapi/v1.json)
-builder.Services.AddInfrastructure();  // Yahoo fiyat servisi + önbellek (Infrastructure/DependencyInjection.cs)
+builder.Services.AddInfrastructure(builder.Configuration); // PostgreSQL + Yahoo fiyat servisi + önbellek (Infrastructure/DependencyInjection.cs)
 
 var app = builder.Build();
+
+// Geliştirme ortamında: API açılırken bekleyen migration'ları veritabanına OTOMATİK uygula.
+// (Böylece "dotnet ef migrations add ..." sonrası ayrıca "database update" yazmasan da tablolar oluşur.)
+// Canlı sunucuda bunu otomatik yapmıyoruz; orada migration'lar kontrollü uygulanır.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    try
+    {
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Veritabanı migration'ları uygulanamadı. Postgres.app açık mı?");
+    }
+}
 
 // ── 2) İSTEK YOLU (pipeline) — SIRA ÖNEMLİ! ──
 // İstek yukarıdan aşağı, cevap aşağıdan yukarı geçer.

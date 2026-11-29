@@ -14,4 +14,9 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- EF Core'un PostgreSQL sağlayıcısı (Npgsql). EF Core'un kendisini de beraberinde getirir. -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.*" />
+  </ItemGroup>
+
 </Project>

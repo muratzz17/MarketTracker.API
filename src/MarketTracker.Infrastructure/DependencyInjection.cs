@@ -1,6 +1,9 @@
 using MarketTracker.Application.Prices;
+using MarketTracker.Infrastructure.Persistence;
 using MarketTracker.Infrastructure.Prices;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MarketTracker.Infrastructure;
@@ -11,8 +14,22 @@ namespace MarketTracker.Infrastructure;
 public static class DependencyInjection
 {
     // "this IServiceCollection services" → extension method: services.AddInfrastructure() diye çağrılır.
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    // IConfiguration: appsettings.json'daki ayarlar (bağlantı cümlesi vb.)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        // ── VERİTABANI (PostgreSQL + EF Core) ──
+        // Bağlantı cümlesi appsettings.Development.json → "ConnectionStrings:Default"
+        // (Sunucuda ise ortam değişkeninden gelir: ConnectionStrings__Default=...)
+        var connectionString = configuration.GetConnectionString("Default");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException(
+                "Veritabanı bağlantı cümlesi bulunamadı. appsettings.Development.json içinde 'ConnectionStrings:Default' ayarını kontrol et.");
+
+        // AddDbContext: her HTTP isteği için bir AppDbContext oluşturur (Scoped), istek bitince kapatır.
+        // (Mac uygulamasında IDbContextFactory kullanmıştık; web'de "istek başına bir DbContext" standart yoldur.)
+        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+
+        // ── FİYATLAR ──
         services.AddMemoryCache();
 
         // Typed HttpClient: YahooPriceService'e adresi ve başlıkları hazır bir HttpClient verilir.
