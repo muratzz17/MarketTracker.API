@@ -9,4 +9,7 @@
     <Project Path="src/MarketTracker.Infrastructure/MarketTracker.Infrastructure.csproj" />
     <Project Path="src/MarketTracker.API/MarketTracker.API.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MarketTracker.Tests/MarketTracker.Tests.csproj" />
+  </Folder>
 </Solution>

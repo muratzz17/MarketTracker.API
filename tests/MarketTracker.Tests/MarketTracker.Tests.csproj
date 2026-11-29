@@ -1,0 +1,30 @@
+<!--
+    MarketTracker.Tests = OTOMATİK TESTLER (xUnit).
+    Çalıştırmak için proje klasöründe:   dotnet test
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Test altyapısı: test çalıştırıcı + xUnit kütüphanesi + IDE/terminal entegrasyonu -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Her test dosyasına otomatik "using Xunit;" ekle -->
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Test ettiğimiz projeler -->
+    <ProjectReference Include="..\..\src\MarketTracker.Infrastructure\MarketTracker.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\MarketTracker.API\MarketTracker.API.csproj" />
+  </ItemGroup>
+
+</Project>

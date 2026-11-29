@@ -78,9 +78,7 @@ public class YahooPriceService : IPriceService
             meta.ChartPreviousClose, meta.Currency, history);
     }
 
-    // ── Gram altın / gram gümüş: ons fiyatı (USD) × dolar kuru ÷ 31,1035 ──
-    private const decimal GramsPerTroyOunce = 31.1035m;
-
+    // ── Gram altın / gram gümüş: ons fiyatı (USD) × dolar kuru ÷ 31,1035 (PriceMath.cs) ──
     private static readonly Dictionary<string, (string OunceSymbol, string Name)> GramMetals = new()
     {
         ["GRAM-ALTIN"] = ("GC=F", "Gram Altın"),
@@ -96,26 +94,36 @@ public class YahooPriceService : IPriceService
         var ounce = ounceTask.Result;
         var usdTry = usdTryTask.Result;
 
-        decimal ToGramTry(decimal ouncePriceUsd, decimal rate) => ouncePriceUsd * rate / GramsPerTroyOunce;
+        var price = PriceMath.GramFromOunce(ounce.Price, usdTry.Price);
 
-        var price = ToGramTry(ounce.Price, usdTry.Price);
+        // Dünkü gram fiyatı = dünkü ons × dünkü kur (ikisi de varsa)
         decimal? previousClose = ounce.PreviousClose is { } po && usdTry.PreviousClose is { } pr
-            ? ToGramTry(po, pr)
+            ? PriceMath.GramFromOunce(po, pr)
             : null;
-        var history = ounce.History.Select(p => ToGramTry(p, usdTry.Price)).ToList();
+
+        // Grafik: ons grafiğini bugünkü kurla TL'ye çevir
+        var history = ounce.History.Select(p => PriceMath.GramFromOunce(p, usdTry.Price)).ToList();
 
         return CreateDto(symbol, name, price, previousClose, "TRY", history);
     }
 
-    // DTO'yu oluştur; % değişimi sunucuda hesapla ki her istemci aynı sonucu göstersin.
+    // DTO'yu oluştur:
+    //   - % değişimi sunucuda hesapla ki her istemci aynı sonucu göstersin
+    //   - tüm fiyatları anlamlı basamağa yuvarla (JSON gereksiz uzun ondalıklarla şişmesin)
     private static PriceQuoteDto CreateDto(string symbol, string? name, decimal price, decimal? previousClose,
         string? currency, List<decimal> history)
     {
-        decimal? changePercent = previousClose is > 0
-            ? Math.Round((price - previousClose.Value) / previousClose.Value * 100, 2)
-            : null;
+        var changePercent = PriceMath.ChangePercent(price, previousClose);
 
-        return new PriceQuoteDto(symbol, name, price, previousClose, changePercent, currency, history, DateTime.UtcNow);
+        return new PriceQuoteDto(
+            symbol,
+            name,
+            PriceMath.Round(price),
+            previousClose is { } pc ? PriceMath.Round(pc) : null,
+            changePercent,
+            currency,
+            history.Select(PriceMath.Round).ToList(),
+            DateTime.UtcNow);
     }
 
     private async Task<ChartResult> FetchChartAsync(string symbol, string range, string interval, CancellationToken ct)

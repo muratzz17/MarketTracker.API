@@ -1,4 +1,5 @@
 using MarketTracker.Application.Common;
+using MarketTracker.Application.Common.Exceptions;
 using MarketTracker.Application.Prices;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,30 +14,28 @@ namespace MarketTracker.API.Controllers;
 //
 // "PricesController(IPriceService priceService)" → C# 12 "primary constructor":
 // constructor'ı ayrıca yazmadan servisi doğrudan sınıf başlığında alıyoruz (DI verir).
+//
+// DİKKAT: Burada try/catch YOK. Hata durumunda exception fırlatıyoruz;
+// ExceptionHandlingMiddleware yakalayıp ApiResponse kalıbında cevap veriyor.
 [ApiController]
 [Route("api/[controller]")]
 public class PricesController(IPriceService priceService) : ControllerBase
 {
     // Tek istekte en fazla kaç sembol istenebilsin (kötüye kullanımı önlemek için).
-    private const int MaxSymbols = 30;
+    public const int MaxSymbols = 30;
 
     [HttpGet]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<PriceQuoteDto>>>> GetMany(
-        [FromQuery] string symbols,
+        [FromQuery] string? symbols, // "?" = zorunlu değil; eksikse kendi Türkçe mesajımızı verelim
         CancellationToken cancellationToken)
     {
-        // "btc-usd, THYAO.IS ,," → ["BTC-USD", "THYAO.IS"]
-        var list = symbols
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(s => s.ToUpperInvariant())
-            .Distinct()
-            .ToList();
+        var list = ParseSymbols(symbols);
 
         if (list.Count == 0)
-            return BadRequest(ApiResponse<IReadOnlyList<PriceQuoteDto>>.Fail("En az bir sembol gönder. Örnek: ?symbols=BTC-USD,THYAO.IS"));
+            throw new BadRequestException("En az bir sembol gönder. Örnek: ?symbols=BTC-USD,THYAO.IS");
 
         if (list.Count > MaxSymbols)
-            return BadRequest(ApiResponse<IReadOnlyList<PriceQuoteDto>>.Fail($"Tek istekte en fazla {MaxSymbols} sembol istenebilir."));
+            throw new BadRequestException($"Tek istekte en fazla {MaxSymbols} sembol istenebilir.");
 
         var quotes = await priceService.GetPricesAsync(list, cancellationToken);
 
@@ -50,10 +49,21 @@ public class PricesController(IPriceService priceService) : ControllerBase
     [HttpGet("{symbol}")]
     public async Task<ActionResult<ApiResponse<PriceQuoteDto>>> GetOne(string symbol, CancellationToken cancellationToken)
     {
-        var quote = (await priceService.GetPricesAsync([symbol.ToUpperInvariant()], cancellationToken)).FirstOrDefault();
+        var quote = (await priceService.GetPricesAsync([symbol.ToUpperInvariant()], cancellationToken))
+            .FirstOrDefault();
 
-        return quote is null
-            ? NotFound(ApiResponse<PriceQuoteDto>.Fail($"{symbol} için fiyat bulunamadı."))
-            : Ok(ApiResponse<PriceQuoteDto>.Ok(quote));
+        if (quote is null)
+            throw new NotFoundException($"{symbol} için fiyat bulunamadı.");
+
+        return Ok(ApiResponse<PriceQuoteDto>.Ok(quote));
     }
+
+    // "btc-usd, THYAO.IS ,," → ["BTC-USD", "THYAO.IS"]   (boşlukları at, büyük harf, tekrarları sil)
+    // public static: unit testte doğrudan test edilebilsin diye.
+    public static List<string> ParseSymbols(string? symbols) =>
+        (symbols ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(s => s.ToUpperInvariant())
+            .Distinct()
+            .ToList();
 }
