@@ -16,6 +16,9 @@ var builder = WebApplication.CreateBuilder(args);
 // ── 1) SERVİSLER ──
 builder.Services
     .AddControllers()
+    // Enum'lar JSON'da sayı (0, 1) yerine okunur yazıyla gitsin: "direction": "Above"
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()))
     .ConfigureApiBehaviorOptions(options =>
     {
         // [ApiController], gelen istek kurallara uymazsa (ör. sayı beklenen yere yazı) otomatik 400 döner.

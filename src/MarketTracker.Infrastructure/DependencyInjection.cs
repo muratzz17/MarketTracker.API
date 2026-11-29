@@ -1,7 +1,13 @@
+using MarketTracker.Application.Alerts;
 using MarketTracker.Application.Auth;
+using MarketTracker.Application.Portfolio;
+using MarketTracker.Application.Watchlist;
 using MarketTracker.Application.Prices;
 using MarketTracker.Domain.Entities;
+using MarketTracker.Infrastructure.Alerts;
 using MarketTracker.Infrastructure.Auth;
+using MarketTracker.Infrastructure.Portfolio;
+using MarketTracker.Infrastructure.Watchlist;
 using MarketTracker.Infrastructure.Persistence;
 using MarketTracker.Infrastructure.Prices;
 using Microsoft.AspNetCore.Identity;
@@ -58,6 +64,14 @@ public static class DependencyInjection
         services.AddScoped<IPriceService>(sp => new CachedPriceService(
             sp.GetRequiredService<YahooPriceService>(),
             sp.GetRequiredService<IMemoryCache>()));
+
+        // ── KULLANICI VERİLERİ ──
+        services.AddScoped<IWatchlistService, WatchlistService>();
+        services.AddScoped<IPortfolioService, PortfolioService>();
+        services.AddScoped<IAlertService, AlertService>();
+
+        // Arka plan servisi: API açık olduğu sürece 30 sn'de bir alarmları kontrol eder.
+        services.AddHostedService<AlertCheckerService>();
 
         return services;
     }
