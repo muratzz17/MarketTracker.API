@@ -1,0 +1,13 @@
+<!--
+    Directory.Build.props = bu klasördeki TÜM projelere otomatik uygulanan ortak ayarlar.
+    Her .csproj'da aynı satırları tekrar yazmak yerine bir kere burada yazıyoruz.
+-->
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <!-- ImplicitUsings: System, System.Linq, System.Collections.Generic gibi using'leri otomatik ekler. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

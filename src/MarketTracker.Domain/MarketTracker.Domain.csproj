@@ -1,0 +1,6 @@
+<!--
+    DOMAIN katmanı = uygulamanın KALBİ: varlıklar (entity) ve iş kuralları.
+    Hiçbir dış kütüphaneye, veritabanına, web'e bağımlı DEĞİL. Hiçbir projeyi referans almaz.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+</Project>

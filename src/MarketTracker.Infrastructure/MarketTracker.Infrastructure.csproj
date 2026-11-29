@@ -1,0 +1,17 @@
+<!--
+    INFRASTRUCTURE katmanı = "nasıl yapılacak": Yahoo'ya HTTP isteği, önbellek (cache),
+    ileride veritabanı (EF Core + PostgreSQL), JWT üretimi...
+    Application'ın arayüzlerini (IPriceService vb.) burada uygularız.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarketTracker.Application\MarketTracker.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ASP.NET Core'un hazır parçaları: HttpClient factory, IMemoryCache, DI eklentileri... -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+<!--
+    MarketTracker.slnx = "solution" dosyası: 4 projeyi bir arada tutar.
+    (.slnx = .NET 10 ile gelen yeni, sade XML formatı; eski .sln'in yerine geçer.)
+-->
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MarketTracker.Domain/MarketTracker.Domain.csproj" />
+    <Project Path="src/MarketTracker.Application/MarketTracker.Application.csproj" />
+    <Project Path="src/MarketTracker.Infrastructure/MarketTracker.Infrastructure.csproj" />
+    <Project Path="src/MarketTracker.API/MarketTracker.API.csproj" />
+  </Folder>
+</Solution>

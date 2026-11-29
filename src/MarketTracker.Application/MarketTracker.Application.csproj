@@ -1,0 +1,12 @@
+<!--
+    APPLICATION katmanı = "ne yapılacak"ın tanımı: arayüzler (interface), DTO'lar, iş akışları.
+    "Nasıl yapılacak"ı (Yahoo'ya istek, veritabanı sorgusu) BİLMEZ; o iş Infrastructure'ın.
+    Sadece Domain'i referans alır.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarketTracker.Domain\MarketTracker.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

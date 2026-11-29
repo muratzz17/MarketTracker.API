@@ -1,0 +1,20 @@
+# .NET derleme çıktıları
+bin/
+obj/
+publish/
+
+# IDE dosyaları
+.vs/
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.user
+*.suo
+
+# macOS
+.DS_Store
+
+# Gizli ayarlar (şifreler, JWT anahtarı vb. ASLA GitHub'a gitmesin)
+appsettings.*.local.json
+*.env
+.env

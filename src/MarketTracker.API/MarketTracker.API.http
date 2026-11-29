@@ -1,0 +1,13 @@
+### MarketTracker.API.http = VS Code / Rider içinden istek atıp denemek için.
+### (VS Code'da "REST Client" eklentisi ile her isteğin üstünde "Send Request" çıkar.)
+
+@host = http://localhost:5080
+
+### Birden çok sembol
+GET {{host}}/api/prices?symbols=BTC-USD,THYAO.IS,GRAM-ALTIN,USDTRY=X
+
+### Tek sembol
+GET {{host}}/api/prices/AAPL
+
+### Olmayan sembol → 404
+GET {{host}}/api/prices/YOKBOYLEBIRSEY

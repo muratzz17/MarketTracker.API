@@ -1,0 +1,20 @@
+<!--
+    API katmanı = dış dünyaya açılan kapı: Controller'lar, Program.cs, middleware'ler.
+    İstemciler (Mac, Windows, Android, iPhone) HTTP ile buraya istek atar.
+    Sdk="Microsoft.NET.Sdk.Web" → web uygulaması (ASP.NET Core).
+-->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MarketTracker.Application\MarketTracker.Application.csproj" />
+    <ProjectReference Include="..\MarketTracker.Infrastructure\MarketTracker.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- OpenAPI: API'nin "dokümanını" (hangi endpoint, hangi parametre) otomatik üretir. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+    <!-- Scalar: o dokümanı tarayıcıda güzel bir test ekranı olarak gösterir (Swagger UI'ın modern alternatifi). -->
+    <PackageReference Include="Scalar.AspNetCore" Version="2.*" />
+  </ItemGroup>
+
+</Project>
