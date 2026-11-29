@@ -1,6 +1,10 @@
+using MarketTracker.Application.Auth;
 using MarketTracker.Application.Prices;
+using MarketTracker.Domain.Entities;
+using MarketTracker.Infrastructure.Auth;
 using MarketTracker.Infrastructure.Persistence;
 using MarketTracker.Infrastructure.Prices;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +32,14 @@ public static class DependencyInjection
         // AddDbContext: her HTTP isteği için bir AppDbContext oluşturur (Scoped), istek bitince kapatır.
         // (Mac uygulamasında IDbContextFactory kullanmıştık; web'de "istek başına bir DbContext" standart yoldur.)
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+
+        // ── KİMLİK DOĞRULAMA (JWT) ──
+        // Options Pattern: appsettings'teki "Jwt" bölümünü JwtOptions sınıfına bağla.
+        // Servisler IOptions<JwtOptions> isteyerek bu ayarlara ulaşır.
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddSingleton<JwtTokenService>();
+        services.AddSingleton<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
+        services.AddScoped<IAuthService, AuthService>();
 
         // ── FİYATLAR ──
         services.AddMemoryCache();

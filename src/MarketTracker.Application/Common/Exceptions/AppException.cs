@@ -24,3 +24,11 @@ public class BadRequestException(string message, List<string>? errors = null)
 // 404 Not Found → istenen şey bulunamadı.
 public class NotFoundException(string message)
     : AppException(message, 404);
+
+// 401 Unauthorized → kimlik doğrulanamadı (yanlış şifre, geçersiz/eksik token).
+public class UnauthorizedException(string message)
+    : AppException(message, 401);
+
+// 409 Conflict → çakışma (ör. bu e-postayla zaten kayıtlı bir kullanıcı var).
+public class ConflictException(string message)
+    : AppException(message, 409);

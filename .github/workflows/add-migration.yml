@@ -34,6 +34,7 @@ jobs:
         # Migration üretmek için veritabanına bağlanmak GEREKMEZ; EF sadece entity'lere bakıp kod yazar.
         env:
           ConnectionStrings__Default: "Host=localhost;Database=markettracker;Username=ci"
+          Jwt__Key: "ci-icin-gecici-anahtar-uretim-sirasinda-kullanilmaz-1234567890"
         run: |
           dotnet ef migrations add "${{ inputs.name }}" \
             --project src/MarketTracker.Infrastructure \

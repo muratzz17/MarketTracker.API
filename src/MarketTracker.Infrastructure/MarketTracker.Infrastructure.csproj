@@ -17,6 +17,8 @@
   <ItemGroup>
     <!-- EF Core'un PostgreSQL sağlayıcısı (Npgsql). EF Core'un kendisini de beraberinde getirir. -->
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.*" />
+    <!-- JWT (JSON Web Token) üretmek için -->
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.*" />
   </ItemGroup>
 
 </Project>

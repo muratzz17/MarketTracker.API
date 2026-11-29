@@ -1,3 +1,4 @@
+using MarketTracker.API.Extensions;
 using MarketTracker.API.Middleware;
 using MarketTracker.Application.Common;
 using MarketTracker.Infrastructure;
@@ -31,8 +32,9 @@ builder.Services
         };
     });
 
-builder.Services.AddOpenApi();         // API dokümanı (/openapi/v1.json)
-builder.Services.AddInfrastructure(builder.Configuration); // PostgreSQL + Yahoo fiyat servisi + önbellek (Infrastructure/DependencyInjection.cs)
+builder.Services.AddOpenApiWithJwt();                       // API dokümanı (/openapi/v1.json) + Scalar'da token alanı
+builder.Services.AddInfrastructure(builder.Configuration);   // PostgreSQL, Yahoo, önbellek, AuthService (Infrastructure/DependencyInjection.cs)
+builder.Services.AddJwtAuthentication(builder.Configuration); // JWT doğrulama (Extensions/AuthenticationExtensions.cs)
 
 var app = builder.Build();
 
@@ -58,6 +60,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<RequestLoggingMiddleware>();    // 1. her isteği ve süresini logla (en dışta: her şeyi ölçer)
 app.UseMiddleware<ExceptionHandlingMiddleware>(); // 2. aşağıda fırlatılan her hatayı yakala → ApiResponse
+app.UseAuthentication();                          // 3. "Authorization: Bearer ..." başlığındaki token'ı oku/doğrula → kullanıcı kim?
+app.UseAuthorization();                           // 4. [Authorize] olan endpoint'lerde: giriş yapılmış mı?
 
 if (app.Environment.IsDevelopment())
 {

@@ -13,6 +13,8 @@
   <ItemGroup>
     <!-- OpenAPI: API'nin "dokümanını" (hangi endpoint, hangi parametre) otomatik üretir. -->
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+    <!-- Gelen isteklerdeki "Authorization: Bearer <token>" başlığını doğrulayan JWT altyapısı -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
     <!-- Microsoft.AspNetCore.OpenApi, güvenlik açığı olan Microsoft.OpenApi 2.0.0'ı getiriyor (GHSA-v5pm-xwqc-g5wc).
          Düzeltilmiş 2.x sürümünü elle belirtiyoruz. (3.x'e geçmiyoruz: ASP.NET Core 10 ile uyumsuz değişiklikler içeriyor.) -->
     <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
